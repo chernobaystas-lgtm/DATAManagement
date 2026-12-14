@@ -1,0 +1,35 @@
+select Title from Books where AuthId=(select Id from Authors where FirstName='Max') order by Title DESC 
+
+select sum(Price) from Books where AuthId=(select Id from Authors where FirstName='Max') 
+
+select top(3) * from Books where AuthId=(select Id from Authors where FirstName='Max') order by Price 
+
+DECLARE @MyAuthID INT
+DECLARE @MyPrice DECIMAL 
+SET @Myprice = (select Min(Price) from Books)
+SET @MyAuthID = (select AuthId from Books where Price=@MyPrice)
+select a.LastName from Authors as a where a.Id=@MyAuthID
+
+select a.LastName from Authors as a where a.Id=
+(select AuthId from Books 
+where Price = (select Min(Price) from Books))
+
+
+select a.AuthId,SUM(a.Price) as Sum from Books as a GROUP BY a.AuthId 
+
+select a.LastName, b.Sum from Authors as a, (select AuthId,SUM(Price) as Sum from Books group BY AuthId) as b where a.Id=b.AuthId
+
+
+
+
+INSERT INTO Authors (Firstname,Lastname) values (N'Ковальов',N'Дмитро') 
+DELETE  From Authors where LastName=N'Ковальов' 
+
+UPDATE Authors 
+SET FirstName =N'Автор',  LastName=N'Прізвище_New' 
+WHERE  LastName=N'Прізвище'
+
+
+
+
+
