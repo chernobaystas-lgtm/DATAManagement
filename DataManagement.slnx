@@ -8,4 +8,8 @@
   <Folder Name="/Lesson1/PracticeWork/MenD_1/ADO_Cons/">
     <Project Path="Lesson1/PracticeWork/MenD_1/ADO_Cons/ADO_cons/ADO_cons.csproj" />
   </Folder>
+  <Folder Name="/Lesson2/">
+    <Project Path="Lesson2/Homework/Homework.csproj" />
+    <Project Path="Lesson2/PracticeWork/PracticeWork.csproj" />
+  </Folder>
 </Solution>
