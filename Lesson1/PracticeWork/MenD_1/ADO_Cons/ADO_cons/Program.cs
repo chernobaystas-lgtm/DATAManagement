@@ -14,8 +14,8 @@ pr.ReadData();
 
 class SqlProgram
 {
-    SqlConnection conn = null;
-    SqlDataReader rdr = null;
+    SqlConnection? conn = null;
+    SqlDataReader? rdr = null;
 
     public SqlProgram()
     {
