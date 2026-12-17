@@ -45,6 +45,18 @@ class Program
                 case 7:
                     sqlProgram.ShowProductWithMinCostPrice();
                     break;
+                case 8:
+                    sqlProgram.ShowProductsByCategory();
+                    break;
+                case 9:
+                    sqlProgram.ShowProductsByManufacturer();
+                    break;
+                case 10:
+                    sqlProgram.ShowOldestProduct();
+                    break;
+                case 11:
+                    sqlProgram.ShowAverageQuantityByCategory();
+                    break;
                 case 0:
                     if (sqlProgram.IsConnected())
                     {
@@ -68,6 +80,10 @@ class Program
         WriteLine("5. Show all suppliers (Manufacturers)");
         WriteLine("6. Show product with maximum quantity");
         WriteLine("7. Show product with minimum cost price");
+        WriteLine("8. Show products by category");
+        WriteLine("9. Show products by supplier");
+        WriteLine("10. Show oldest product in warehouse");
+        WriteLine("11. Show average quantity by product type");
         WriteLine("0. Exit");
     }
 }
@@ -134,7 +150,6 @@ class SqlProgram
         }
     }
 
-    // 1. Отображение всей информации о товаре
     public void ShowAllProducts()
     {
         if (!CheckConnection()) return;
@@ -166,7 +181,6 @@ class SqlProgram
         }
     }
 
-    // 2. Отображение всех типов товаров
     public void ShowAllCategories()
     {
         if (!CheckConnection()) return;
@@ -190,7 +204,6 @@ class SqlProgram
         }
     }
 
-    // 3. Отображение всех поставщиков
     public void ShowAllManufacturers()
     {
         if (!CheckConnection()) return;
@@ -214,7 +227,6 @@ class SqlProgram
         }
     }
 
-    // 4. Показать товар с максимальным количеством
     public void ShowProductWithMaxQuantity()
     {
         if (!CheckConnection()) return;
@@ -246,7 +258,6 @@ class SqlProgram
         }
     }
 
-    // 5. Показать товар с минимальной себестоимостью
     public void ShowProductWithMinCostPrice()
     {
         if (!CheckConnection()) return;
@@ -270,6 +281,141 @@ class SqlProgram
                 WriteLine($"ID: {reader["Id"]} | {reader["Name"]} | Cost: {reader["CostPrice"]} | " +
                           $"Price: {reader["Price"]} | Qty: {reader["Quantity"]} | " +
                           $"Type: {reader["CategoryName"]} | Supplier: {reader["ManufactureName"]}");
+            }
+        }
+        catch (Exception ex)
+        {
+            WriteLine(ex.Message);
+        }
+    }
+
+    // Задание 4.1: Показать товары заданной категории
+    public void ShowProductsByCategory()
+    {
+        if (!CheckConnection()) return;
+
+        ShowAllCategories();
+        Write("\nEnter Category ID: ");
+        if (!int.TryParse(ReadLine(), out int categoryId))
+        {
+            WriteLine("Invalid ID.");
+            return;
+        }
+
+        string query = @"
+            SELECT p.Id, p.Name, c.Name AS CategoryName, m.Name AS ManufactureName,
+                   p.Quantity, p.CostPrice, p.Price, p.SupplyDate
+            FROM dbo.Product p
+            JOIN dbo.Category c ON p.CategoryId = c.Id
+            JOIN dbo.Manufacture m ON p.ManufactureId = m.Id
+            WHERE p.CategoryId = @CategoryId;";
+
+        try
+        {
+            using SqlCommand cmd = new SqlCommand(query, conn);
+            cmd.Parameters.AddWithValue("@CategoryId", categoryId);
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            WriteLine("\n--- PRODUCTS IN SELECTED CATEGORY ---");
+            bool found = false;
+            while (reader.Read())
+            {
+                found = true;
+                WriteLine($"ID: {reader["Id"]} | {reader["Name"]} | Supplier: {reader["ManufactureName"]} | " +
+                $"Qty: {reader["Quantity"]} | Cost: {reader["CostPrice"]} | Price: {reader["Price"]}");
+            }
+            if (!found) WriteLine("No products found in this category.");
+        }
+        catch (Exception ex)
+        {
+            WriteLine(ex.Message);
+        }
+    }
+    // Задание 4.2: Показать товары заданного поставщика
+    public void ShowProductsByManufacturer()
+    {
+        if (!CheckConnection()) return;
+        ShowAllManufacturers();
+        Write("\nEnter Supplier ID: ");
+        if (!int.TryParse(ReadLine(), out int manufactureId))
+        {
+            WriteLine("Invalid ID.");
+            return;
+        }
+        string query = @"
+SELECT p.Id, p.Name, c.Name AS CategoryName, m.Name AS ManufactureName,
+p.Quantity, p.CostPrice, p.Price, p.SupplyDate
+FROM dbo.Product p
+JOIN dbo.Category c ON p.CategoryId = c.Id
+JOIN dbo.Manufacture m ON p.ManufactureId = m.Id
+WHERE p.ManufactureId = @ManufactureId;";
+        try
+        {
+            using SqlCommand cmd = new SqlCommand(query, conn);
+            cmd.Parameters.AddWithValue("@ManufactureId", manufactureId);
+            using SqlDataReader reader = cmd.ExecuteReader();
+            WriteLine("\n--- PRODUCTS BY SELECTED SUPPLIER ---");
+            bool found = false;
+            while (reader.Read())
+            {
+                found = true;
+                WriteLine($"ID: {reader["Id"]} | {reader["Name"]} | Type: {reader["CategoryName"]} | " +
+                $"Qty: {reader["Quantity"]} | Cost: {reader["CostPrice"]} | Price: {reader["Price"]}");
+            }
+            if (!found) WriteLine("No products found for this supplier.");
+        }
+        catch (Exception ex)
+        {
+            WriteLine(ex.Message);
+        }
+    }
+    // Задание 4.3: Показать товар, который находится на складе дольше всех
+    public void ShowOldestProduct()
+    {
+        if (!CheckConnection()) return;
+        string query = @"
+SELECT TOP 1 WITH TIES p.Id, p.Name, c.Name AS CategoryName, m.Name AS ManufactureName,
+p.Quantity, p.CostPrice, p.Price, p.SupplyDate
+FROM dbo.Product p
+JOIN dbo.Category c ON p.CategoryId = c.Id
+JOIN dbo.Manufacture m ON p.ManufactureId = m.Id
+ORDER BY p.SupplyDate ASC;";
+        try
+        {
+            using SqlCommand cmd = new SqlCommand(query, conn);
+            using SqlDataReader reader = cmd.ExecuteReader();
+            WriteLine("\n--- OLDEST PRODUCT IN WAREHOUSE ---");
+            while (reader.Read())
+            {
+                WriteLine($"ID: {reader["Id"]} | {reader["Name"]} | Supply Date: {((DateTime)reader["SupplyDate"]):yyyy-MM-dd} | " +
+                $"Type: {reader["CategoryName"]} | Supplier: {reader["ManufactureName"]} | Qty: {reader["Quantity"]}");
+            }
+        }
+        catch (Exception ex)
+        {
+            WriteLine(ex.Message);
+        }
+    }
+    // Задание 4.4: Показать среднее количество товаров по каждому типу товара
+    public void ShowAverageQuantityByCategory()
+    {
+        if (!CheckConnection()) return;
+        string query = @"
+SELECT c.Name AS CategoryName, AVG(CAST(p.Quantity AS FLOAT)) AS AvgQuantity
+FROM dbo.Category c
+LEFT JOIN dbo.Product p ON c.Id = p.CategoryId
+GROUP BY c.Id, c.Name;";
+        try
+        {
+            using SqlCommand cmd = new SqlCommand(query, conn);
+            using SqlDataReader reader = cmd.ExecuteReader();
+            WriteLine("\n--- AVERAGE QUANTITY BY PRODUCT TYPE ---");
+            while (reader.Read())
+            {
+                string avg = reader["AvgQuantity"] == DBNull.Value
+                ? "0"
+                : $"{Convert.ToDouble(reader["AvgQuantity"]):F2}";
+                WriteLine($"Type: {reader["CategoryName"]} | Average Qty: {avg}");
             }
         }
         catch (Exception ex)
