@@ -1,3 +1,6 @@
 {
-  "dotnet.defaultSolution": "DataManagement.slnx"
+  "dotnet.defaultSolution": "DataManagement.slnx",
+  "cSpell.enabledFileTypes": {
+    "csharp": false
+  }
 }
