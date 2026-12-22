@@ -1,4 +1,4 @@
-﻿namespace PracticeWork2;
+﻿namespace Homework;
 
 class Program
 {
