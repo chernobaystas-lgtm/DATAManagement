@@ -41,7 +41,7 @@ namespace Lesson5TPH_TPT_TPC.Models
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 
         => optionsBuilder.UseSqlServer
-        ("Server=localhost,1433;Database=SmartPhones;User Id=sa;Password=YourStrongPassword123!;TrustServerCertificate=True;MultipleActiveResultSets=True;");
+        ("Server=localhost,1433;Database=SmartPhones_TPT;User Id=sa;Password=YourStrongPassword123!;TrustServerCertificate=True;MultipleActiveResultSets=True;");
 
     }
 }
