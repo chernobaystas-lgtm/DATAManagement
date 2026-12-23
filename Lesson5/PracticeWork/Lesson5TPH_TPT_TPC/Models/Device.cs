@@ -6,7 +6,6 @@ using System.Text;
 namespace Lesson5TPH_TPT_TPC.Models
 {
 
-    [Table("Device")]
     public class Device
     {
          public int Id { get; set; }

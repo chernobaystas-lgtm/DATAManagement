@@ -41,7 +41,16 @@ namespace Lesson5TPH_TPT_TPC.Models
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 
         => optionsBuilder.UseSqlServer
-        ("Server=localhost,1433;Database=SmartPhones_TPT;User Id=sa;Password=YourStrongPassword123!;TrustServerCertificate=True;MultipleActiveResultSets=True;");
+        ("Server=localhost,1433;Database=SmartPhones_TPC;User Id=sa;Password=YourStrongPassword123!;TrustServerCertificate=True;MultipleActiveResultSets=True;");
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Device>().ToTable("Devices").UseTpcMappingStrategy();
+
+            modelBuilder.Entity<Smartphone>().ToTable("Smartphones").UseTpcMappingStrategy();
+
+            modelBuilder.Entity<Phone>().ToTable("Phones").UseTpcMappingStrategy();
+        }
 
     }
 }
