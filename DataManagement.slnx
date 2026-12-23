@@ -20,4 +20,8 @@
     <Project Path="Lesson4/Homework/Homework.csproj" />
     <Project Path="Lesson4/PracticeWork/PracticeWork.csproj" />
   </Folder>
+  <Folder Name="/Lesson5/">
+    <Project Path="Lesson5/Homework/Homework.csproj" />
+    <Project Path="Lesson5/PracticeWork/PracticeWork.csproj" />
+  </Folder>
 </Solution>
