@@ -179,4 +179,239 @@ class Program
         foreach (var e in db.Employees)
             WriteLine(e);
     }
+
+    static void PrintAllProducts()
+    {
+        using (MobileContext db = new MobileContext())
+        {
+            var products = db.Products.ToList();
+
+            foreach (var product in products)
+            {
+                WriteLine($"{product.Name} | {product.Company} | {product.Price} грн");
+
+                if (product is Book book)
+                {
+                    WriteLine($"  [Книга] Автор: {book.Author}, Страниц: {book.Pages}, Жанр: {book.Genre}");
+                }
+                else if (product is Clothing cloth)
+                {
+                    WriteLine($"  [Одежда] Размер: {cloth.Size}, Цвет: {cloth.Color}, Сезон: {cloth.Season}");
+                }
+                else if (product is Technique tech)
+                {
+                    WriteLine($"  [Техника] Гарантия: {tech.WarrantyMonths} мес., Мощность: {tech.PowerWatts}W, Smart: {tech.IsSmart}");
+                }
+            }
+        }
+    }
+
+    static void AddBook()
+    {
+        using (MobileContext db = new MobileContext())
+        {
+            Write("Название книги: ");
+            string name = ReadLine() ?? "";
+
+            Write("Издательство (Company): ");
+            string company = ReadLine() ?? "";
+
+            Write("Цена: ");
+            if (!int.TryParse(ReadLine(), out int price) || price < 0)
+            {
+                WriteLine("Некорректная цена!");
+                return;
+            }
+
+            Write("Автор: ");
+            string author = ReadLine() ?? "";
+
+            Write("Количество страниц: ");
+            int.TryParse(ReadLine(), out int pages);
+
+            db.Books.Add(new Book
+            {
+                Name = name,
+                Company = company,
+                Price = price,
+                Author = author,
+                Pages = pages
+            });
+
+            db.SaveChanges();
+            WriteLine("Книга добавлена!");
+        }
+    }
+
+    static void AddClothing()
+    {
+        using (MobileContext db = new MobileContext())
+        {
+            Write("Название одежды: ");
+            string name = ReadLine() ?? "";
+
+            Write("Бренд (Company): ");
+            string company = ReadLine() ?? "";
+
+            Write("Цена: ");
+            if (!int.TryParse(ReadLine(), out int price) || price < 0)
+            {
+                WriteLine("Некорректная цена!");
+                return;
+            }
+
+            Write("Цвет: ");
+            string color = ReadLine() ?? "Black";
+
+            Write("Размер (1-XS, 2-S, 3-M, 4-L, 5-XL, 6-XXL): ");
+            ClothingSize size = Enum.TryParse(ReadLine(), out ClothingSize s) ? s : ClothingSize.M;
+
+            db.Clothings.Add(new Clothing
+            {
+                Name = name,
+                Company = company,
+                Price = price,
+                Color = color,
+                Size = size
+            });
+
+            db.SaveChanges();
+            WriteLine("Одежда добавлена!");
+        }
+    }
+
+    static void AddTechnique()
+    {
+        using (MobileContext db = new MobileContext())
+        {
+            Write("Название техники: ");
+            string name = ReadLine() ?? "";
+
+            Write("Бренд (Company): ");
+            string company = ReadLine() ?? "";
+
+            Write("Цена: ");
+            if (!int.TryParse(ReadLine(), out int price) || price < 0)
+            {
+                WriteLine("Некорректная цена!");
+                return;
+            }
+
+            Write("Гарантия (мес.): ");
+            int.TryParse(ReadLine(), out int warranty);
+
+            Write("Мощность (Вт): ");
+            int.TryParse(ReadLine(), out int power);
+
+            db.Techniques.Add(new Technique
+            {
+                Name = name,
+                Company = company,
+                Price = price,
+                WarrantyMonths = warranty,
+                PowerWatts = power
+            });
+
+            db.SaveChanges();
+            WriteLine("Техника добавлена!");
+        }
+    }
+
+    static void UpdateProduct()
+    {
+        using (MobileContext db = new MobileContext())
+        {
+            Write("Введите название товара: ");
+            string name = ReadLine() ?? "";
+
+            var product = db.Products.FirstOrDefault(p => p.Name == name);
+
+            if (product == null)
+            {
+                WriteLine("Товар не найден!");
+                return;
+            }
+
+            Write("Новое название (Enter чтобы пропустить): ");
+            string newName = ReadLine() ?? "";
+
+            Write("Новый бренд/компания: ");
+            string newCompany = ReadLine() ?? "";
+
+            Write("Новая цена: ");
+            string priceInput = ReadLine() ?? "";
+
+            if (!string.IsNullOrWhiteSpace(newName))
+                product.Name = newName;
+
+            if (!string.IsNullOrWhiteSpace(newCompany))
+                product.Company = newCompany;
+
+            if (!string.IsNullOrWhiteSpace(priceInput))
+            {
+                if (int.TryParse(priceInput, out int newPrice) && newPrice >= 0)
+                    product.Price = newPrice;
+                else
+                    WriteLine("Некорректная цена!");
+            }
+
+            if (product is Book book)
+            {
+                Write("Новый автор: ");
+                string newAuthor = ReadLine() ?? "";
+                if (!string.IsNullOrWhiteSpace(newAuthor))
+                    book.Author = newAuthor;
+            }
+            else if (product is Clothing cloth)
+            {
+                Write("Новый цвет: ");
+                string newColor = ReadLine() ?? "";
+                if (!string.IsNullOrWhiteSpace(newColor))
+                    cloth.Color = newColor;
+            }
+            else if (product is Technique tech)
+            {
+                Write("Новая гарантия (мес.): ");
+                string newWarranty = ReadLine() ?? "";
+                if (int.TryParse(newWarranty, out int w) && w >= 0)
+                    tech.WarrantyMonths = w;
+            }
+
+            db.SaveChanges();
+            WriteLine("Данные товара обновлены!");
+        }
+    }
+
+    static void DeleteProduct()
+    {
+        using (MobileContext db = new MobileContext())
+        {
+            Write("Введите название товара: ");
+            string name = ReadLine() ?? "";
+
+            var product = db.Products.FirstOrDefault(p => p.Name == name);
+
+            if (product == null)
+            {
+                WriteLine("Товар не найден!");
+                return;
+            }
+
+            WriteLine($"Удалить {product.Name}? (y/n)");
+            string answer = ReadLine() ?? "";
+
+            if (answer.ToLower() != "y")
+            {
+                WriteLine("Удаление отменено.");
+                return;
+            }
+
+            db.Products.Remove(product);
+            db.SaveChanges();
+
+            WriteLine("Товар удалён!");
+        }
+    }
+
+
 }
