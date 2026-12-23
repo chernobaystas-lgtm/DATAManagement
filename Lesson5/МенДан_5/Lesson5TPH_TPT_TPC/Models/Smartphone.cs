@@ -1,0 +1,17 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Lesson5TPH_TPT_TPC.Models
+{
+    public class Smartphone :Phone
+    {
+        public string OS { get; set; } = default!;
+        public override string ToString()
+        {
+            return base.ToString() +$" {OS}";
+        }
+
+
+    }
+}

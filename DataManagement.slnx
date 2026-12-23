@@ -24,4 +24,7 @@
     <Project Path="Lesson5/Homework/Homework.csproj" />
     <Project Path="Lesson5/PracticeWork/PracticeWork.csproj" />
   </Folder>
+  <Folder Name="/Lesson5/МенДан_5/">
+    <Project Path="Lesson5/МенДан_5/Lesson5TPH_TPT_TPC/Lesson5TPH_TPT_TPC.csproj" />
+  </Folder>
 </Solution>
